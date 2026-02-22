@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>חידון יום ההולדת של אור דוידי! 🎂</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800&display=swap" rel="stylesheet">
     <style>
         * {
 			margin: 0;
@@ -12,7 +15,7 @@
 		}
 
 		body {
-			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			font-family: 'Heebo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 			height: 100vh;
 			display: flex;
@@ -64,21 +67,41 @@
 			60% { transform: translateY(-5px); }
 		}
 
+		.progress-area {
+			grid-column: 1 / -1;
+			margin: 2px 0 6px;
+		}
+
+		.progress-info-bar {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 2px 5px 5px;
+			font-size: 0.88em;
+			font-weight: 700;
+		}
+
+		.question-counter {
+			color: #2c3e50;
+		}
+
+		.score-display {
+			color: #27ae60;
+		}
+
 		.progress {
 			background: #ecf0f1;
-			height: 10px;
-			border-radius: 5px;
-			margin: 8px 0;
+			height: 12px;
+			border-radius: 6px;
 			overflow: hidden;
-			grid-column: 1 / -1;
 		}
 
 		.progress-bar {
 			height: 100%;
-			background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+			background: linear-gradient(90deg, #ff6b6b, #feca57, #4ecdc4);
 			width: 0%;
 			transition: width 0.5s ease;
-			border-radius: 5px;
+			border-radius: 6px;
 		}
 
 		.top-right {
@@ -255,6 +278,7 @@
 			cursor: not-allowed;
 			transform: none;
 			box-shadow: none;
+			opacity: 0.65;
 		}
 
 		.question-image {
@@ -373,32 +397,36 @@
 		.final-message {
 			background: linear-gradient(135deg, #fdcb6e, #e17055);
 			color: white;
-			padding: 20px;
-			border-radius: 15px;
+			padding: 30px 40px;
+			border-radius: 20px;
 			font-size: 1.5em;
 			font-weight: bold;
 			margin: 20px 0;
-			box-shadow: 0 10px 20px rgba(253, 203, 110, 0.4);
-			animation: celebrate 1s ease-in-out;
+			box-shadow: 0 20px 40px rgba(253, 203, 110, 0.6);
+			animation: celebrate 0.8s ease-out forwards;
 			position: fixed;
 			top: 50%;
 			left: 50%;
 			transform: translate(-50%, -50%);
 			z-index: 1000;
 			text-align: center;
+			max-width: 90vw;
+			line-height: 1.8;
 		}
 
 		@keyframes celebrate {
-			0% { transform: scale(0.5) rotate(-5deg); opacity: 0; }
-			50% { transform: scale(1.1) rotate(2deg); }
-			100% { transform: scale(1) rotate(0deg); opacity: 1; }
+			0% { transform: translate(-50%, -50%) scale(0.5) rotate(-5deg); opacity: 0; }
+			50% { transform: translate(-50%, -50%) scale(1.1) rotate(2deg); }
+			100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
 		}
 
 		.confetti {
-			position: absolute;
+			position: fixed;
+			top: 0;
 			width: 10px;
 			height: 10px;
 			background: #ff6b6b;
+			z-index: 9999;
 			animation: confetti-fall 3s linear infinite;
 		}
 
@@ -416,36 +444,40 @@
 		@media (max-width: 1000px) {
 			.container {
 				grid-template-columns: 1fr;
-				grid-template-rows: auto auto auto auto;
+				grid-template-rows: auto auto auto auto auto auto;
 				height: auto;
 				padding: 8px;
 			}
-			
+
 			.top-left, .top-right, .bottom-left, .bottom-right {
 				grid-column: 1;
 				border: none;
-				padding: 15px;
+				padding: 12px;
 			}
-			
-			.top-left { 
-				grid-row: 3; 
-				order: 1;
+
+			.top-left {
+				grid-row: 3;
 			}
-			.top-right { 
-				grid-row: 4; 
-				order: 2;
+			.top-right {
+				grid-row: 4;
 			}
-			.bottom-left { 
-				grid-row: 6; 
-				order: 4;
+			.bottom-right {
+				grid-row: 5;
 			}
-			.bottom-right { 
-				grid-row: 5; 
-				order: 3;
+			.bottom-left {
+				grid-row: 6;
 			}
-			
+
 			.title {
-				font-size: 2em;
+				font-size: 1.8em;
+			}
+
+			.question {
+				font-size: 1.2em;
+			}
+
+			.progress-info-bar {
+				font-size: 0.82em;
 			}
 		}
     </style>
@@ -454,8 +486,14 @@
     <div class="container">
         <h1 class="title">🎂 חידון יום ההולדת של אור דוידי! 🎉</h1>
         
-        <div class="progress">
-            <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-area">
+            <div class="progress-info-bar">
+                <span class="question-counter" id="questionCounter">שאלה 1 מתוך 9</span>
+                <span class="score-display" id="scoreDisplay">ניקוד: 0/9</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
         </div>
         
         <!-- בצד שמאל למעלה: התמונה -->
@@ -464,7 +502,7 @@
                 <div class="image-placeholder">❓</div>
                 <img id="questionImg" src="" alt="תמונת השאלה" />
             </div>
-            <p style="color: #7f8c8d; margin-top: 10px; font-size: 0.9em; font-weight: bold;">🎁 תיחשף עם תשובה נכונה!</p>
+            <p style="color: #6c5ce7; margin-top: 10px; font-size: 0.95em; font-weight: bold; letter-spacing: 0.3px;">🎁 ענה נכון כדי לגלות את התמונה!</p>
         </div>
         
         <!-- בצד ימין למעלה: השאלות -->
@@ -576,6 +614,7 @@
             correctAnswers = 0;
             cakeLayer = 0;
             attempts = 0;
+            document.getElementById('scoreDisplay').textContent = 'ניקוד: 0/' + questions.length;
             loadQuestion();
             drawCake();
             updateProgress();
@@ -599,6 +638,9 @@
                 optionsContainer.appendChild(optionElement);
             });
             
+            // Update question counter
+            document.getElementById('questionCounter').textContent = 'שאלה ' + (currentQuestion + 1) + ' מתוך ' + questions.length;
+
             // Setup question image
             const questionImage = document.getElementById('questionImage');
             const questionImg = document.getElementById('questionImg');
@@ -643,11 +685,12 @@
                     opt.onclick = null; // Disable clicking
                 });
                 
-                feedback.textContent = attempts === 1 ? 
-                    '🎉 מעולה! תשובה נכונה מהניסיון הראשון!' : 
+                feedback.textContent = attempts === 1 ?
+                    '🎉 מעולה! תשובה נכונה מהניסיון הראשון!' :
                     '🎉 כל הכבוד! התמדתם ומצאתם את התשובה הנכונה!';
                 feedback.className = 'feedback correct show';
                 correctAnswers++;
+                document.getElementById('scoreDisplay').textContent = 'ניקוד: ' + correctAnswers + '/' + questions.length;
                 cakeLayer++;
                 drawCakeLayer();
                 createConfetti();
