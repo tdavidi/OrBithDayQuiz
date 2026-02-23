@@ -389,17 +389,19 @@
 		}
 
 		@keyframes celebrate {
-			0% { transform: scale(0.5) rotate(-5deg); opacity: 0; }
-			50% { transform: scale(1.1) rotate(2deg); }
-			100% { transform: scale(1) rotate(0deg); opacity: 1; }
+			0% { transform: translate(-50%, -50%) scale(0.5) rotate(-5deg); opacity: 0; }
+			50% { transform: translate(-50%, -50%) scale(1.1) rotate(2deg); }
+			100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
 		}
 
 		.confetti {
-			position: absolute;
+			position: fixed;
 			width: 10px;
 			height: 10px;
 			background: #ff6b6b;
-			animation: confetti-fall 3s linear infinite;
+			animation: confetti-fall 3s linear forwards;
+			z-index: 9999;
+			pointer-events: none;
 		}
 
 		@keyframes confetti-fall {
@@ -567,6 +569,7 @@
         let currentQuestion = 0;
         let selectedAnswer = null;
         let correctAnswers = 0;
+        let firstAttemptCorrect = 0;
         let cakeLayer = 0;
         let attempts = 0;
 
@@ -574,6 +577,7 @@
             currentQuestion = 0;
             selectedAnswer = null;
             correctAnswers = 0;
+            firstAttemptCorrect = 0;
             cakeLayer = 0;
             attempts = 0;
             loadQuestion();
@@ -648,18 +652,23 @@
                     '🎉 כל הכבוד! התמדתם ומצאתם את התשובה הנכונה!';
                 feedback.className = 'feedback correct show';
                 correctAnswers++;
+                if (attempts === 1) firstAttemptCorrect++;
                 cakeLayer++;
                 drawCakeLayer();
                 createConfetti();
-                
-                // Reveal the question image
+
+                // Reveal the question image (set onload before src to avoid race condition)
                 setTimeout(() => {
-					const questionImg = document.getElementById('questionImg');
-					questionImg.src = questions[currentQuestion].image;  // טוען את התמונה רק עכשיו
-					questionImg.onload = () => {  // מחכה שהתמונה תיטען לגמרי
-						document.getElementById('questionImage').classList.add('revealed');
-					};
-				}, 500);
+                    const questionImg = document.getElementById('questionImg');
+                    questionImg.onload = () => {
+                        document.getElementById('questionImage').classList.add('revealed');
+                    };
+                    questionImg.src = questions[currentQuestion].image;
+                    // Handle already-cached images where onload may not fire
+                    if (questionImg.complete && questionImg.naturalWidth > 0) {
+                        document.getElementById('questionImage').classList.add('revealed');
+                    }
+                }, 500);
                 
                 document.getElementById('submitBtn').disabled = true;
                 
@@ -709,32 +718,46 @@
         }
 
         function updateProgress() {
-            const progress = ((currentQuestion) / questions.length) * 100;
+            const progress = (currentQuestion / questions.length) * 100;
             document.getElementById('progressBar').style.width = progress + '%';
         }
 
         function finishQuiz() {
+            // Progress bar to 100%
+            document.getElementById('progressBar').style.width = '100%';
+
             // Check if final message already exists
             let finalMessage = document.querySelector('.final-message');
             if (finalMessage) {
                 finalMessage.remove();
             }
-            
+
             // Create new final message
             finalMessage = document.createElement('div');
             finalMessage.className = 'final-message';
+            const percentage = Math.round((correctAnswers / questions.length) * 100);
+            const trophy = percentage === 100 ? '🏆' : percentage >= 78 ? '⭐' : '🎂';
+            const compliment = percentage === 100
+                ? 'ציון מושלם! אתם מכירים את אור כמו כף ידכם! 🏆'
+                : percentage >= 78
+                ? 'מצוין! אתם מכירים את אור ממש טוב!'
+                : 'לא רע! אפשר להכיר את אור עוד יותר!';
             finalMessage.innerHTML = `
-                🎉 כל הכבוד! סיימתם את החידון! 🎉<br>
-                קיבלתם ${correctAnswers} מתוך ${questions.length} תשובות נכונות!<br>
+                ${trophy} כל הכבוד! סיימתם את החידון! ${trophy}<br>
+                <div style="font-size:0.75em; margin:12px 0; line-height:1.8;">
+                    ✅ תשובות נכונות: ${correctAnswers} מתוך ${questions.length}<br>
+                    ⚡ מהניסיון הראשון: ${firstAttemptCorrect} מתוך ${questions.length}<br>
+                    ${compliment}
+                </div>
                 🎂 העוגה מוכנה ליום ההולדת! 🎂
             `;
-            
+
             // Insert at the end of the container
             const container = document.querySelector('.container');
             container.appendChild(finalMessage);
-            
+
             document.getElementById('resetBtn').style.display = 'inline-block';
-            
+
             // Create celebration effect
             for (let i = 0; i < 50; i++) {
                 setTimeout(() => createConfetti(), i * 100);
@@ -864,17 +887,24 @@
 
         function createConfetti() {
             const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff'];
-            
+
             for (let i = 0; i < 10; i++) {
                 const confetti = document.createElement('div');
                 confetti.className = 'confetti';
+                const size = Math.random() * 12 + 6;
                 confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-20px';
+                confetti.style.width = size + 'px';
+                confetti.style.height = size + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
                 confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
                 confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                
+                confetti.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+                confetti.style.opacity = (Math.random() * 0.5 + 0.5).toString();
+
                 document.body.appendChild(confetti);
-                
+
                 setTimeout(() => {
                     confetti.remove();
                 }, 5000);
@@ -883,6 +913,27 @@
 
         // Initialize the game
         initGame();
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            // Enter = submit or next
+            if (e.key === 'Enter') {
+                if (nextBtn.style.display !== 'none') {
+                    nextQuestion();
+                } else if (!submitBtn.disabled) {
+                    submitAnswer();
+                }
+            }
+            // Number keys 1-4 to select options
+            const num = parseInt(e.key);
+            if (!isNaN(num) && num >= 1 && num <= 4) {
+                const opts = Array.from(document.querySelectorAll('.option'))
+                    .filter(o => !o.classList.contains('wrong') && o.onclick !== null);
+                if (opts[num - 1]) opts[num - 1].click();
+            }
+        });
     </script>
 </body>
 </html>
